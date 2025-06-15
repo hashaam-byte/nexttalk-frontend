@@ -1,9 +1,9 @@
-import { AuthOptions } from 'next-auth';
+import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import { prisma } from './prisma';
 
-export const authOptions: AuthOptions = {
+export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
     CredentialsProvider({
@@ -50,20 +50,26 @@ export const authOptions: AuthOptions = {
     error: '/auth/login',
   },
   callbacks: {
-    async jwt({ token, user }) {
+    jwt: async ({ token, user }) => {
       if (user) {
         token.id = user.id;
-        token.accessToken = user.accessToken;
+        // Only set accessToken if it exists
+        if ('accessToken' in user) {
+          token.accessToken = user.accessToken;
+        }
       }
       return token;
     },
-    async session({ session, token }) {
-      if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).accessToken = token.accessToken;
+    session: async ({ session, token }) => {
+      if (token) {
+        session.user.id = token.id as string;
+        // Only set accessToken if it exists
+        if (token.accessToken) {
+          session.accessToken = token.accessToken as string;
+        }
       }
       return session;
-    }
+    },
   },
   session: {
     strategy: 'jwt',

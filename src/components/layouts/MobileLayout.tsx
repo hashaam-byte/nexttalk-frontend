@@ -1,11 +1,24 @@
 'use client'
-import React, { useState, useEffect, useRef } from 'react';
+
+import React, { useState, useEffect, ReactNode } from 'react';
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import TiltCard from '@/components/TiltCard';
 
+interface HolographicButtonProps {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+  variant?: 'primary' | 'secondary';
+}
+
 // Holographic Button Component
-const HolographicButton = ({ children, onClick, className = "", variant = "primary" }) => {
+const HolographicButton = ({ 
+  children, 
+  onClick, 
+  className = "", 
+  variant = "primary" 
+}: HolographicButtonProps) => {
   const [isHovered, setIsHovered] = useState(false);
   
   const baseClasses = "relative px-6 py-3 rounded-full font-semibold text-sm overflow-hidden transition-all duration-300 transform";
@@ -219,7 +232,7 @@ export default function MobileLayout() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
 
